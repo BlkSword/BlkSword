@@ -7,12 +7,15 @@
 无限进步
 
 ## Skills
-![Skills](https://readme.lvtao.net/api/icons?i=anaconda,androidstudio,arch,arduino,c,css,docker,flutter,git,github,gmail,golang,grafana,html,kali,kotlin,markdown,mysql,nextjs,nginx,npm,obsidian,photoshop,php,powershell,python,pytorch,raspberrypi,react,rust,sqlite,tailwindcss,typescript,ubuntu,vim,visualstudio,vite,vscode,vuejs&_=1788655055389)
+<!-- 技能图标为仓库内自托管 SVG（不依赖任何第三方图床），素材来自 Simple Icons（CC0 1.0） -->
+<!-- 生成脚本 scripts/gen_skills_svg.py，图标数据 scripts/skills-icons.json -->
+<!-- 增删技能：改 skills-icons.json 后执行 python scripts/gen_skills_svg.py -->
+![Skills](./profile/skills.svg)
 
 ## Languages
 ![Top Languages](./profile/top-langs.svg)
 
-[![Ashutosh's github activity graph](./profile/activity-graph.svg)](https://github.com/BlkSword)
+[![BlkSword 的 GitHub 活动图](./profile/activity-graph.svg)](https://github.com/BlkSword)
 
 <!-- 改变世界？ -->
 
