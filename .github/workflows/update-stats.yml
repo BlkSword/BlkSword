@@ -2,7 +2,9 @@ name: Update README cards
 
 on:
   schedule:
-    - cron: "0 3 * * *"  # 每天 UTC 时间 3 点运行
+    # 每周一 UTC 03:00（北京时间 11:00）运行一次
+    # 原为每天一次（"0 3 * * *"），因每日提交会让提交历史产生大量噪音，故降低更新频率
+    - cron: "0 3 * * 1"
   workflow_dispatch:      # 允许在 Actions 页面手动触发
 
 permissions:
