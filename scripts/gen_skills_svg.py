@@ -30,9 +30,8 @@ ICON_SIZE = 44
 GAP = 20
 PADDING = 24
 
-LIGHT_FALLBACK = "#24292f"
-DARK_FALLBACK = "#c9d1d9"
-DARK_LUMINANCE_MAX = 0.15  # icons darker than this get the light grey in dark mode
+DARK_LUMINANCE_MAX = 0.15   # darker brand colours lose contrast on a dark page
+DARK_LIGHTEN = 0.62          # how far those colours are pushed towards white
 
 
 def relative_luminance(hex_color: str) -> float:
@@ -44,6 +43,16 @@ def relative_luminance(hex_color: str) -> float:
         channels.append(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4)
     r, g, b = channels
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def lighten(hex_color: str, amount: float) -> str:
+    """Blend a colour towards white, keeping its hue."""
+    h = hex_color.lstrip("#")
+    out = []
+    for i in (0, 2, 4):
+        c = int(h[i:i + 2], 16)
+        out.append("%02x" % round(c + (255 - c) * amount))
+    return "#" + "".join(out)
 
 
 def esc(text: str) -> str:
@@ -66,14 +75,20 @@ def build(icons: list[dict], force_dark: bool = False) -> str:
         'viewBox="0 0 {w} {h}" role="img" aria-label="Skills">'.format(w=width, h=height),
         "  <title>Skills</title>",
     ]
-    if not force_dark:
-        parts += [
-            "  <style>",
-            "    @media (prefers-color-scheme: dark) {",
-            "      g.adapt { fill: %s; }" % DARK_FALLBACK,
-            "    }",
-            "  </style>",
-        ]
+    # Dark-mode colours: keep every readable brand hue, but lighten the ones that
+    # would vanish on GitHub's dark background (#0d1117).
+    dark_fills = {}
+    for index, icon in enumerate(icons):
+        if relative_luminance(icon["hex"]) < DARK_LUMINANCE_MAX:
+            dark_fills[index] = lighten(icon["hex"], DARK_LIGHTEN)
+
+    if not force_dark and dark_fills:
+        parts.append("  <style>")
+        parts.append("    @media (prefers-color-scheme: dark) {")
+        for index in sorted(dark_fills):
+            parts.append("      g.k%d { fill: %s; }" % (index, dark_fills[index]))
+        parts.append("    }")
+        parts.append("  </style>")
 
     for index, icon in enumerate(icons):
         row, col = divmod(index, GRID_COLS)
@@ -83,10 +98,10 @@ def build(icons: list[dict], force_dark: bool = False) -> str:
         y = PADDING + row * (ICON_SIZE + GAP)
 
         fill = icon["hex"]
-        adapt = relative_luminance(fill) < DARK_LUMINANCE_MAX
+        adapt = index in dark_fills
         if force_dark and adapt:
-            fill = DARK_FALLBACK
-        css_class = ' class="adapt"' if adapt and not force_dark else ""
+            fill = dark_fills[index]
+        css_class = ' class="k%d"' % index if adapt and not force_dark else ""
 
         parts.append(
             '  <g transform="translate({x} {y}) scale({s})" fill="{f}"{c}>'
